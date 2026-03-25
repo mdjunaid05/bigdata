@@ -1,0 +1,80 @@
+mapper.py
+
+#!/usr/bin/env python3
+import sys
+# Define dimensions
+n = 2 # Shared dimension (number of columns in A or rows in B)
+p = 2 # Number of columns in B
+for line in sys.stdin:
+    parts = line.strip().split()
+    matrix, i, j, value = parts[0], int(parts[1]), int(parts[2]), int(parts[3])
+    if matrix == 'A':
+        for k in range(p):
+            print(f"{i},{k}\tA,{j},{value}")
+    else: # matrix B
+        for k in range(n):
+            print(f"{k},{j}\tB,{i},{value}")
+ reducer.py
+ 
+ #!/usr/bin/env python3
+import sys
+from collections import defaultdict
+current_key = None
+a_values = defaultdict(int)
+b_values = defaultdict(int)
+def emit_result(key, a_vals, b_vals):
+    total = 0
+    for k in a_vals:
+        if k in b_vals:
+            total += a_vals[k] * b_vals[k]
+    if total != 0:
+        print(f"{key}\t{total}")
+for line in sys.stdin:
+    key, value = line.strip().split('\t')
+    if current_key != key:
+        if current_key is not None:
+            emit_result(current_key, a_values, b_values)
+        current_key = key
+        a_values = defaultdict(int)
+        b_values = defaultdict(int)
+    matrix, k, val = value.split(',')
+    k = int(k)
+    val = int(val)
+    if matrix == 'A':
+         a_values[k] = val
+    else:
+        b_values[k] = val
+        # Emit last
+if current_key:
+        emit_result(current_key, a_values, b_values)
+        
+    
+matrix_a      
+A 0 0 1
+A 0 1 2
+A 1 0 3
+A 1 1 4 
+     
+matrix_b
+B 0 0 5
+B 0 1 6
+B 1 0 7
+B 1 1 8
+
+    
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/MATRIX_MULTIPLCATION$ hadoop jar /home/atme/hadoop-3.4.0/share/hadoop/tools/lib/hadoop-streaming-3.4.0.jar  -files ./mapper.py,./reducer.py -mapper "python3 mapper.py " -reducer "python3 reducer.py" -input /matrix_a.txt /matrix_b.txt -output /result_matrix.txt
+
+
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/MATRIX_MULTIPLCATION$ hadoop fs -cat /result_matrix.txt/part-00000
+0,0	19
+0,1	22
+1,0	43
+1,1	50
+
+
+
+
+
+
+        
+        

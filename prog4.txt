@@ -1,0 +1,49 @@
+db.employee.insertMany([ 
+{_id: 1, name: 'Kavana', age: 25, email: 'Kavana@example.com', city: 'Chicago', Department:"Finance", Gender:"Female", salary:90000, JoiningDate: new ISODate("2020-05-18")},
+{_id:2, name: 'Laksmi', age: 30, email: 'Laksmi@example.com', city: 'Chicago', Department:"HR Dept", Gender:"Female", salary:80000, JoiningDate: new ISODate("2021-06-25")},
+{_id: 3, name: 'AMRUTHA', age: 35, email: 'AMRUTHA@example.com', city: 'Los Angeles', Department:"Development", Gender:"Female", salary:70000, JoiningDate: new ISODate("2022-06-25")},
+{_id: 4, name: 'PANCHAMI C H', age: 35, email: 'PANCHAMI@example.com', city: 'Los Angeles', Department:"Development", Gender:"Female", salary:70000, JoiningDate: new ISODate("2022-06-25")},
+{_id: 5, name: 'Rajesh', age: 25, email: 'Rajesh@example.com', city: 'Michigan', Department:"Finance", Gender:"Male", salary:40000, JoiningDate: new ISODate("2015-11-25")},
+{_id: 6, name: 'Akash', age: 25, email: 'Akash@example.com', city: 'Michigan', Department:"Finance", Gender:"Male", salary:40000, JoiningDate: new ISODate("2020-11-25")},
+])
+
+1
+db.employee.aggregate([
+  { $group:{ _id:'', number_of_employees:{$sum:1}}}
+])
+// or
+db.employee.find().count()
+
+2
+db.employee.aggregate([
+  {$match:{ Department:'Finance' }},
+  {$project: {"name": 1, age: 1, Department: 1, Gender:1, salary:1}},
+  {$sort:{salary:-1}}
+])
+
+3
+db.employee.aggregate([
+  { $limit: 2 }
+])
+
+
+4
+db.employee.aggregate([
+  {$match:{ Department:'Finance' }},
+  {$project: {"name": 1, age: 1, Department: 1, Gender:1, salary:1}},
+  {$sort:{salary:-1}},
+  { $limit: 2 }
+])
+
+5
+db.employee.aggregate([
+  { $skip: 6 }
+])
+
+6
+db.employee.aggregate([
+  {$match:{ Department:'Finance' }},
+  {$project: {"name": 1, age: 1, Department: 1, Gender:1, salary:1}},
+  {$sort:{salary:-1}},
+  { $skip: 2}
+])

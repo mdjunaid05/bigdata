@@ -1,0 +1,90 @@
+Program 8: Implement a word count program in Hadoop and Spark.
+
+
+mapper.py
+
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    line = line.strip()
+    words = line.split()
+    for word in words:
+        # Emit word and count 1
+        print(f"{word}\t1")
+    
+    
+reducer.py
+
+#!/usr/bin/env python3
+import sys
+
+current_word = None
+current_count = 0
+
+for line in sys.stdin:
+    line = line.strip()
+    word, count = line.split("\t", 1)
+
+    try:
+        count = int(count)
+    except ValueError:
+        continue
+
+    if current_word == word:
+        current_count += count
+    else:
+        if current_word:
+            print(f"{current_word}\t{current_count}")
+        current_word = word
+        current_count = count
+
+# Output last word
+if current_word:
+    print(f"{current_word}\t{current_count}")
+    
+input.txt
+
+Mysuru
+Bangalore
+Udupi
+Mangalore
+Bangalore
+Mysuru
+Bangalore
+
+note :transfer input.txt to hadoop
+
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/program8_wordcount$ hadoop jar /home/atme/hadoop-3.4.0/share/hadoop/tools/lib/hadoop-streaming-3.4.0.jar -files ./mapper.py,./reducer.py  -mapper "python3 mapper.py " -reducer "python3 reducer.py" -input /input2.txt -output /output.txt
+
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/program8_wordcount$ hadoop fs -ls /
+Found 10 items
+-rw-r--r--   1 hdoop supergroup         59 2026-01-29 15:12 /input.txt
+-rw-r--r--   1 hdoop supergroup         59 2026-01-30 09:57 /input2.txt
+-rw-r--r--   1 hdoop supergroup         32 2026-01-29 11:21 /matrix_a.txt
+-rw-r--r--   1 hdoop supergroup         32 2026-01-29 11:21 /matrix_b.txt
+-rw-r--r--   1 hdoop supergroup        153 2026-01-29 16:21 /movies.csv
+drwxr-xr-x   - hdoop supergroup          0 2026-01-30 10:04 /output.txt
+drwxr-xr-x   - hdoop supergroup          0 2026-01-29 16:25 /output_movie.csv
+drwxr-xr-x   - hdoop supergroup          0 2026-01-29 11:34 /result_matrix.txt
+-rw-r--r--   1 hdoop supergroup         86 2026-01-29 16:21 /tags.csv
+drwxr-xr-x   - hdoop supergroup          0 2026-01-29 11:34 /tmp
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/program8_wordcount$ hadoop fs -ls /output.txt
+Found 2 items
+-rw-r--r--   1 hdoop supergroup          0 2026-01-30 10:04 /output.txt/_SUCCESS
+-rw-r--r--   1 hdoop supergroup         41 2026-01-30 10:04 /output.txt/part-00000
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/program8_wordcount$ hadoop fs -cat /output.txt/part-00000
+Bangalore	3
+Mangalore	1
+Mysuru	2
+Udupi	1
+hdoop@atme-HP-Pro-Tower-280-G9-PCI-Desktop-PC:/home/atme/program8_wordcount$ 
+
+
+
+    
+    
+    
+    
+ 
+
